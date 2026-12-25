@@ -1,5 +1,8 @@
 # Laboratorio de Navegación & Neurocognición — sitio web
 
+> **La versión nueva, con panel de verdad, está en [`web/`](web/README.md)** y se sube con [estos pasos](SUBIR-A-VERCEL.md).
+> Lo que sigue describe el sitio anterior, que queda como referencia hasta aprobar el nuevo.
+
 Sitio estático (HTML + CSS + JS, sin dependencias ni compilación). Para verlo, abrir `index.html` en el navegador.
 Se puede publicar directamente con GitHub Pages (Settings → Pages → rama y carpeta raíz).
 
@@ -43,6 +46,9 @@ y los recuadros amarillos de "Contenido de ejemplo" se editan desde el panel, si
 - **Destacados por orden:** en la portada salen los primeros de cada lista: 1 marco conceptual, y la cantidad de
   noticias y de líneas que se elija en Ajustes (por defecto 1 y 3). El resto se ve con los botones "Ver todos/as".
   Las noticias nuevas se agregan arriba de la lista.
+- **Apariencia:** se elige entre 5 paletas de colores, 3 tipos de letra, 3 formas de esquinas y portada con o sin dibujos
+  animados, con vista previa en vivo. Son opciones cerradas (no hay selector de color libre) para que el sitio siempre se lea bien.
+  Se definen en `APARIENCIA`, en `assets/js/contenido.js`; para sumar una paleta alcanza con agregarla ahí.
 - **Mapa:** en Contacto se puede pegar el link de Google Maps (o el código de "Insertar un mapa"); el panel muestra
   cómo queda antes de guardarlo.
 - El panel tiene una guía "¿Cómo funciona este panel?" que explica todo esto.
@@ -68,6 +74,6 @@ y los títulos de cada sección. Todo lo demás se edita desde el panel.
 
 ## Al subir cambios de código (caché)
 
-Los CSS y JS se cargan con `?v=20261115b` al final. Si cambiás algún archivo de `assets/` o `data/`,
+Los CSS y JS se cargan con `?v=20261225` al final. Si cambiás algún archivo de `assets/` o `data/`,
 cambiá ese número en todos los `.html` (por ejemplo, por la fecha del día) para que los navegadores
 no sigan usando la versión vieja guardada.

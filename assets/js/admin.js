@@ -329,7 +329,8 @@
       if (conCambios || (!LOCAL && !viejo && borrador.base !== publicadoJson)) {
         // Hay cambios sin publicar, o se publicó hace poco y el sitio todavía no se actualizó
         state.data = normalizar(borrador.data);
-        state.base = borrador.base;
+        // La base también se normaliza: si no, una opción nueva del panel contaría como un cambio
+        try { state.base = JSON.stringify(normalizar(JSON.parse(borrador.base))); } catch (e) { state.base = publicadoJson; }
         state.imagenes = borrador.imagenes || {};
         if (conCambios && !LOCAL) {
           aviso("info", "Se recuperaron cambios que todavía no publicaste" +
@@ -387,6 +388,7 @@
     });
     if (SECCIONES[tab]) renderLista(tab);
     else if (OBJETOS[tab]) renderObjeto(tab);
+    else if (tab === "apariencia") renderApariencia();
     else if (tab === "ayuda") renderAyuda();
     else renderPublicacion();
     try { history.replaceState(null, "", location.pathname); } catch (e) { /* file:// */ }
@@ -863,6 +865,90 @@
     form.addEventListener("input", guardar);
     form.addEventListener("change", guardar);
     actualizarMapa();
+  }
+
+  /* ---------- Apariencia ----------
+     Pocas opciones y todas cerradas (están en assets/js/contenido.js): no hay colores libres. */
+  var GRUPOS_APARIENCIA = [
+    { k: "paleta", titulo: "Colores", ayuda: "Cambia los colores de todo el sitio: fondo de la portada, títulos, links y botones." },
+    { k: "letra", titulo: "Tipo de letra", ayuda: "" },
+    { k: "esquinas", titulo: "Esquinas", ayuda: "De tarjetas, fotos y botones." },
+    { k: "animacion", titulo: "Portada", ayuda: "" }
+  ];
+
+  function muestraApariencia(k, op) {
+    var v = op.vars;
+    if (k === "paleta") {
+      return '<span class="ap-paleta" style="background:' + v.navy + '"><i style="background:' + v.accent + '"></i><i style="background:' +
+        v["accent-2"] + '"></i><i style="background:' + v.tint + '"></i><b style="background:' + v.grad + '"></b></span>';
+    }
+    if (k === "letra") {
+      return '<span class="ap-letra"><b style="font-family:' + esc(v["font-head"]) + '">Navegación</b><span style="font-family:' + esc(v["font-body"]) + '">y neurocognición</span></span>';
+    }
+    if (k === "esquinas") return '<span class="ap-esquina" style="border-radius:' + (v.radius === "20px" ? "14px" : v.radius) + '"></span>';
+    return "";
+  }
+
+  function renderApariencia() {
+    var ap = state.data.apariencia;
+    var opciones = window.SITE_APARIENCIA;
+    var original = window.SITE_APARIENCIA_ORIGINAL;
+    Object.keys(opciones.letra).forEach(window.SITE_CARGAR_FUENTES); // para mostrar cada letra en su botón
+
+    $("#panel").innerHTML = '<form class="adm-card" id="ap-form" onsubmit="return false">' +
+      '<div class="adm-toolbar"><h2>Apariencia</h2>' +
+      '<button type="button" class="adm-btn small ghost" id="ap-original">Volver al diseño original</button></div>' +
+      '<p class="adm-help">Elegí entre combinaciones ya armadas: todas se leen bien y quedan prolijas en cualquier página. En el recuadro ves cómo queda el sitio.</p>' +
+      '<div class="ap-cols"><div>' +
+      GRUPOS_APARIENCIA.map(function (g) {
+        return '<fieldset class="ap-grupo"><legend>' + esc(g.titulo) + "</legend>" +
+          (g.ayuda ? '<p class="adm-help">' + esc(g.ayuda) + "</p>" : "") +
+          '<div class="ap-opciones">' + Object.keys(opciones[g.k]).map(function (id) {
+            var op = opciones[g.k][id];
+            return '<label class="ap-op"><input type="radio" name="' + g.k + '" value="' + id + '"' + (ap[g.k] === id ? " checked" : "") + ">" +
+              muestraApariencia(g.k, op) + "<strong>" + esc(op.nombre) + "</strong><small>" + esc(op.desc) + "</small></label>";
+          }).join("") + "</div></fieldset>";
+      }).join("") +
+      '</div><div class="ap-lado"><span class="adm-preview-label">Así se ve el sitio:</span>' +
+      '<div class="ap-vista"><iframe id="ap-frame" title="Vista previa del sitio" tabindex="-1" src="' + esc(urlPreview("index.html")) + '"></iframe></div></div></div>' +
+      '<p class="adm-help">' + (LOCAL ? "Los cambios se guardan solos (solo en este navegador)." : "Los cambios se guardan solos como borrador. Tocá “Publicar” para que se vean en el sitio.") + "</p></form>";
+
+    var form = $("#ap-form");
+    var marco = $("#ap-frame");
+    // El sitio se dibuja al ancho de una computadora y se achica para que entre en el recuadro
+    function escalar() {
+      if (!document.body.contains(marco)) { window.removeEventListener("resize", escalar); return; }
+      var caja = marco.parentNode;
+      var escala = caja.clientWidth / 1280;
+      marco.style.transform = "scale(" + escala + ")";
+      caja.style.height = Math.round(1500 * escala) + "px";
+    }
+    function pintar() {
+      try { marco.contentWindow.SITE_APLICAR_APARIENCIA(ap); }
+      catch (e) { marco.setAttribute("src", marco.getAttribute("src")); } // abierto como archivo: se recarga
+    }
+    function marcarOriginal() {
+      $("#ap-original").disabled = GRUPOS_APARIENCIA.every(function (g) { return ap[g.k] === original[g.k]; });
+    }
+    form.addEventListener("change", function (ev) {
+      if (!opciones[ev.target.name]) return;
+      ap[ev.target.name] = ev.target.value;
+      guardarBorrador();
+      marcarOriginal();
+      pintar();
+    });
+    $("#ap-original").addEventListener("click", function () {
+      GRUPOS_APARIENCIA.forEach(function (g) {
+        ap[g.k] = original[g.k];
+        form.querySelector('input[name="' + g.k + '"][value="' + ap[g.k] + '"]').checked = true;
+      });
+      guardarBorrador();
+      marcarOriginal();
+      pintar();
+    });
+    window.addEventListener("resize", escalar);
+    escalar();
+    marcarOriginal();
   }
 
   /* ---------- GitHub ---------- */

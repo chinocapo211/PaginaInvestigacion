@@ -48,6 +48,86 @@
     mapaLink: ""
   };
 
+  /* ---------- Apariencia ----------
+     Opciones cerradas a propósito: cada paleta ya está probada (contraste y combinación de colores),
+     así que desde el panel se puede cambiar la estética sin que el sitio quede ilegible.
+     Para sumar una paleta alcanza con agregarla acá: el panel la muestra sola. */
+  var APARIENCIA = {
+    paleta: {
+      oceano: { nombre: "Océano", desc: "Azul y celeste. La original.", vars: {
+        navy: "#0e1a2b", accent: "#1f6fd1", "accent-2": "#13b5c8", violet: "#7a35e0", "bg-soft": "#f4f6f8", line: "#dfe4ea", tint: "#cfe6ff",
+        grad: "linear-gradient(90deg, #c8e62e 0%, #1fd6b0 30%, #1aa7e8 55%, #2a4fe0 78%, #7a35e0 100%)",
+        "track-1": "#1fd6b0", "track-2": "#1aa7e8", "track-3": "#b07cff" } },
+      bosque: { nombre: "Bosque", desc: "Verdes naturales.", vars: {
+        navy: "#10241f", accent: "#0f7a5a", "accent-2": "#3fb68b", violet: "#0f6b6b", "bg-soft": "#f3f7f5", line: "#dbe5e0", tint: "#c9efdf",
+        grad: "linear-gradient(90deg, #d9e021 0%, #7fd069 30%, #35b88a 60%, #0f6b6b 100%)",
+        "track-1": "#b9d94a", "track-2": "#4cc9a4", "track-3": "#8fd3c8" } },
+      aurora: { nombre: "Aurora", desc: "Violetas y rosados.", vars: {
+        navy: "#1b1433", accent: "#6b3fd0", "accent-2": "#b05ad6", violet: "#3b5bdb", "bg-soft": "#f7f5fb", line: "#e3deee", tint: "#e0d4ff",
+        grad: "linear-gradient(90deg, #f0a6ca 0%, #b07cff 38%, #6b3fd0 70%, #3b5bdb 100%)",
+        "track-1": "#f0a6ca", "track-2": "#8aa4ff", "track-3": "#b98cff" } },
+      atardecer: { nombre: "Atardecer", desc: "Tonos cálidos y terracota.", vars: {
+        navy: "#2a1720", accent: "#b8432f", "accent-2": "#e08a3c", violet: "#8e2f5c", "bg-soft": "#faf6f3", line: "#ebe1da", tint: "#ffdccb",
+        grad: "linear-gradient(90deg, #f6c445 0%, #ee8b4a 35%, #d4503e 68%, #8e2f5c 100%)",
+        "track-1": "#f6c445", "track-2": "#ee8b4a", "track-3": "#e58aa8" } },
+      grafito: { nombre: "Grafito", desc: "Grises sobrios, muy institucional.", vars: {
+        navy: "#1b1f24", accent: "#3d5a73", "accent-2": "#7b93a8", violet: "#3d5a73", "bg-soft": "#f5f6f7", line: "#e0e3e6", tint: "#d5dee6",
+        grad: "linear-gradient(90deg, #c3ced8 0%, #7b93a8 50%, #3d5a73 100%)",
+        "track-1": "#a9bccb", "track-2": "#8fa9be", "track-3": "#c3ced8" } }
+    },
+    letra: {
+      moderna: { nombre: "Moderna", desc: "Redondeada y actual. La original.", vars: {
+        "font-head": '"Outfit", system-ui, sans-serif', "font-body": '"Inter", system-ui, sans-serif' } },
+      clasica: { nombre: "Clásica", desc: "Títulos con serifa, estilo revista científica.",
+        fuentes: "family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:wght@300;400;600", vars: {
+        "font-head": '"Source Serif 4", Georgia, serif', "font-body": '"Source Sans 3", system-ui, sans-serif' } },
+      tecnica: { nombre: "Técnica", desc: "Neutra y precisa.",
+        fuentes: "family=IBM+Plex+Sans:wght@300;400;500;600", vars: {
+        "font-head": '"IBM Plex Sans", system-ui, sans-serif', "font-body": '"IBM Plex Sans", system-ui, sans-serif' } }
+    },
+    esquinas: {
+      rectas: { nombre: "Rectas", desc: "Más formal.", vars: { radius: "2px", "radius-btn": "2px" } },
+      suaves: { nombre: "Suaves", desc: "La original.", vars: { radius: "10px", "radius-btn": "8px" } },
+      redondas: { nombre: "Redondeadas", desc: "Más amigable.", vars: { radius: "20px", "radius-btn": "999px" } }
+    },
+    animacion: {
+      si: { nombre: "Con dibujos animados", desc: "El avión, la persona y el roedor en movimiento.", vars: {} },
+      no: { nombre: "Sin dibujos", desc: "Portada lisa y más compacta.", vars: {} }
+    }
+  };
+  var APARIENCIA_ORIGINAL = { paleta: "oceano", letra: "moderna", esquinas: "suaves", animacion: "si" };
+
+  // Solo valores conocidos: cualquier otra cosa vuelve a la opción original
+  function normalizarApariencia(a) {
+    var out = {};
+    Object.keys(APARIENCIA_ORIGINAL).forEach(function (k) {
+      var v = a && a[k];
+      out[k] = Object.prototype.hasOwnProperty.call(APARIENCIA[k], v) ? v : APARIENCIA_ORIGINAL[k];
+    });
+    return out;
+  }
+
+  function cargarFuentes(letra) {
+    var f = APARIENCIA.letra[letra].fuentes;
+    if (!f || document.getElementById("fuentes-" + letra)) return;
+    var l = document.createElement("link");
+    l.id = "fuentes-" + letra;
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?" + f + "&display=swap";
+    document.head.appendChild(l);
+  }
+
+  function aplicarApariencia(a) {
+    a = normalizarApariencia(a);
+    var root = document.documentElement;
+    Object.keys(a).forEach(function (k) {
+      var vars = APARIENCIA[k][a[k]].vars;
+      Object.keys(vars).forEach(function (v) { root.style.setProperty("--" + v, vars[v]); });
+    });
+    root.setAttribute("data-animacion", a.animacion);
+    cargarFuentes(a.letra);
+  }
+
   var LISTAS = ["marcos", "lineas", "personas", "publicaciones", "subsidios", "noticias", "galeria"];
 
   function copia(o) { return JSON.parse(JSON.stringify(o)); }
@@ -60,6 +140,7 @@
     // Cuántas noticias y líneas se muestran en la portada (las primeras de cada lista)
     d.ajustes.portadaNoticias = limiteValido(d.ajustes.portadaNoticias, 1);
     d.ajustes.portadaLineas = limiteValido(d.ajustes.portadaLineas, 3);
+    d.apariencia = normalizarApariencia(d.apariencia);
     if (!d.contacto) {
       d.contacto = copia(DEFAULT_CONTACTO);
       d.contacto.email = d.ajustes.email || "";
@@ -161,7 +242,7 @@
     u = String(u || "").trim();
     if (!u) return "";
     if (/^(https?:|mailto:)/i.test(u)) return u;
-    if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return "";
+    if (u === "#" || /^[a-z][a-z0-9+.-]*:/i.test(u)) return ""; // "#" es un enlace sin completar
     return u;
   }
 
@@ -309,9 +390,9 @@
   function articulo(item) {
     var portada = img(item.imagen);
     var cuerpo = bloquesHtml(item.contenido);
-    return '<article class="article">' +
+    return '<article class="article' + (portada && cuerpo ? " has-cover" : "") + '">' +
       (portada ? '<img class="art-cover" src="' + esc(portada) + '" alt="">' : "") +
-      cuerpo + "</article>";
+      '<div class="art-body">' + cuerpo + "</div></article>";
   }
 
   /* ---------- Tarjetas ---------- */
@@ -486,11 +567,11 @@
         var titulo = esc(p.titulo);
         if (url) titulo = '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + titulo + "</a>";
         return '<li id="pub-' + esc(p.id) + '">' +
-          '<span class="pub-year">' + esc(p.anio) + "</span> " +
-          '<span class="pub-authors">' + esc(p.autores) + "</span> " +
-          '<span class="pub-title">' + titulo + "</span> " +
-          '<span class="pub-journal">' + esc(p.revista) + "</span>" +
-          "</li>";
+          '<div class="pub-year">' + esc(p.anio) + "</div>" +
+          '<div><div class="pub-title">' + titulo + "</div>" +
+          '<div class="pub-authors">' + esc(p.autores) + "</div>" +
+          (p.revista ? '<div class="pub-journal">' + esc(p.revista) + "</div>" : "") +
+          "</div></li>";
       }).join("");
     },
 
@@ -577,6 +658,9 @@
     return m[1] + q + (m[3] || "");
   }
 
+  // Dentro del panel (pestaña Apariencia) el sitio se muestra en un recuadro
+  var enMarco = window.self !== window.top;
+
   function aplicar() {
     ctx = cargarDatos();
     var d = ctx.data;
@@ -597,7 +681,7 @@
     document.querySelectorAll("[data-aviso]").forEach(function (el) { el.hidden = !avisos; });
 
     // Modo maqueta: avisar cuando lo que se ve incluye cambios hechos en el panel
-    if (MODO_LOCAL && ctx.cambiosLocales && !document.body.classList.contains("adm")) {
+    if (MODO_LOCAL && ctx.cambiosLocales && !enMarco && !document.body.classList.contains("adm")) {
       var demo = document.createElement("div");
       demo.className = "preview-bar demo-bar";
       demo.innerHTML = '<span lang="es">Estás viendo cambios de demostración hechos en el panel: son solo locales y se ven únicamente en este navegador.</span>' +
@@ -628,12 +712,23 @@
   }
 
   window.SITE_NORMALIZAR = normalizar;
+  window.SITE_APARIENCIA = APARIENCIA;
+  window.SITE_APARIENCIA_ORIGINAL = APARIENCIA_ORIGINAL;
+  window.SITE_APLICAR_APARIENCIA = aplicarApariencia;
+  window.SITE_CARGAR_FUENTES = cargarFuentes;
   window.SITE_LINEA_URL = lineaUrl;
   window.SITE_MARCO_URL = marcoUrl;
   window.SITE_MAPA = mapaInfo;
   window.SITE_NOTICIA_URL = noticiaUrl;
   window.SITE_DRAFT_KEY = DRAFT_KEY;
   window.SITE_MODO_LOCAL = MODO_LOCAL;
+
+  // Los colores se aplican antes de dibujar la página, para que no parpadeen.
+  // El panel conserva siempre su propio aspecto.
+  if (!document.documentElement.hasAttribute("data-panel")) {
+    var inicial = cargarDatos().data;
+    if (inicial) aplicarApariencia(inicial.apariencia);
+  }
 
   document.addEventListener("DOMContentLoaded", aplicar);
 })();

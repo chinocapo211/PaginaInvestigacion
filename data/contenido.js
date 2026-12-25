@@ -4,6 +4,12 @@ window.SITE_DATA = {
     "portadaNoticias": 1,
     "portadaLineas": 3
   },
+  "apariencia": {
+    "paleta": "oceano",
+    "letra": "moderna",
+    "esquinas": "suaves",
+    "animacion": "si"
+  },
   "contacto": {
     "email": "contacto@ejemplo.com",
     "departamento_es": "Departamento de Investigación y Doctorado",
