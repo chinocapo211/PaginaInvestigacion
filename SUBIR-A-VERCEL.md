@@ -4,7 +4,7 @@ Se hace una sola vez. Después, la dueña entra a `/admin`, cambia lo que quiera
 
 ## 1. Subir los cambios a GitHub
 
-El trabajo está en la rama `react`. Hacé el commit, pasalo a `main` y subilo. El sitio nuevo está en la carpeta `web`; los archivos del viejo siguen en su lugar.
+Hacé el commit en la rama `main` y subilo. El sitio está en la carpeta `web`.
 
 ## 2. Crear el permiso para que el panel guarde en GitHub
 
