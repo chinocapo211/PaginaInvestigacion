@@ -347,7 +347,7 @@
     {
       "id": "noticia-de-ejemplo",
       "fecha": "2026",
-      "titulo_es": "Noticia de ejemplo",
+      "titulo_es": "Nombre buenisimo",
       "titulo_en": "Sample news item",
       "texto_es": "Contenido de ejemplo: esta noticia no está destacada, así que no sale en la portada pero sí en “Ver todas las noticias”.",
       "texto_en": "Sample content: this item is not featured, so it is not on the home page but it appears under “See all news”.",
