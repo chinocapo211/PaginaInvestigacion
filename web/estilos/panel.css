@@ -83,7 +83,6 @@
 .adm-note { font-size: .88rem; background: var(--bg-soft); border-radius: 8px; padding: 10px 12px; color: var(--ink-soft); }
 .adm-field textarea.grande { min-height: 160px; }
 
-.adm-dialog.wide { width: min(980px, calc(100vw - 32px)); }
 .adm-sec { font-size: 1rem; margin: 22px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--navy); }
 .adm-sec:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .adm-blocks { display: flex; flex-direction: column; gap: 12px; }
@@ -272,3 +271,40 @@ a.adm-btn { text-decoration: none; }
 .adm-authors em { color: var(--ink-soft); font-style: normal; font-size: .85rem; }
 .adm-authors .adm-actions { width: auto; }
 .adm-select { width: 100%; font: 400 .95rem var(--font-body); color: var(--ink); border: 1px solid #cfd7e0; border-radius: 8px; padding: 9px 11px; background: #fff; }
+
+/* Vista previa en vivo, al lado de lo que se edita */
+.adm .container { max-width: 1400px; }
+.vivo { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.vivo-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.vivo-barra .adm-preview-label { margin: 0; }
+.vivo-modos, .ed-alternar { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: #e7ecf1; }
+.vivo-modos button, .ed-alternar button {
+  border: 0; border-radius: 999px; background: transparent; cursor: pointer; padding: 4px 12px;
+  font: 600 .8rem var(--font-body); color: var(--ink-soft);
+}
+.vivo-modos button[aria-pressed="true"], .ed-alternar button[aria-pressed="true"] { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(14, 26, 43, .18); }
+.vivo-caja { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #dfe5ec; }
+.vivo-caja iframe { position: absolute; top: 0; border: 0; background: #fff; transform-origin: 0 0; }
+.se-edita { outline: 2px dashed var(--accent-2); outline-offset: 6px; border-radius: 4px; }
+
+.adm-dialog.con-vista { width: min(1720px, calc(100vw - 32px)); max-width: none; height: calc(100vh - 32px); overflow: hidden; }
+.adm-dialog.con-vista[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(400px, 2fr) 3fr; }
+.con-vista form { overflow-y: auto; padding-bottom: 0; }
+.con-vista .adm-dialog-actions { position: sticky; bottom: 0; z-index: 2; margin: 18px -24px 0; padding: 12px 24px; background: #fff; border-top: 1px solid var(--line); }
+.con-vista .vivo { padding: 16px 18px 18px; background: var(--bg-soft); border-left: 1px solid var(--line); }
+.ed-alternar { display: none; }
+@media (max-width: 999px) {
+  .adm-dialog.con-vista[open] { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .ed-alternar { display: flex; margin: 12px 24px 0; }
+  .ed-alternar button { flex: 1; padding: 8px; }
+  .con-vista .vivo { border-left: 0; background: none; }
+  .con-vista:not(.viendo) .vivo, .con-vista.viendo form { display: none; }
+}
+
+/* Contacto y Ajustes */
+.con-lado { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; align-items: start; }
+.con-lado .vivo { position: sticky; top: 84px; height: calc(100vh - 110px); }
+@media (max-width: 1080px) {
+  .con-lado { grid-template-columns: minmax(0, 1fr); }
+  .con-lado .vivo { position: static; height: 520px; }
+}

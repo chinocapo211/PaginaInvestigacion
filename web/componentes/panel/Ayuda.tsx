@@ -10,7 +10,8 @@ export default function Ayuda() {
     <h3>Tus cambios no se ven hasta que tocás “Publicar”</h3>
     <ul>
       <li>Todo lo que cambiás queda guardado como <strong>borrador</strong> en este navegador. Podés cerrar la página y seguir otro día, desde la misma computadora.</li>
-      <li><strong>Vista previa</strong> abre el sitio con tu borrador, para revisarlo antes.</li>
+      <li>Mientras editás, <strong>a la derecha ves cómo va quedando</strong>, aunque no hayas guardado. Podés verlo como en una computadora o en un celular.</li>
+      <li><strong>Vista previa</strong> abre el sitio completo con tu borrador, para revisarlo antes.</li>
       <li><strong>Publicar</strong> lo pone a la vista de todo el mundo. El sitio tarda unos minutos en actualizarse.</li>
       <li><strong>Descartar cambios</strong> borra el borrador y vuelve a lo que está publicado.</li>
     </ul>

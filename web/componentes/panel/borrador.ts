@@ -13,6 +13,7 @@ export type Estado = {
 
 const BASE = "panel-del-sitio", TABLA = "estado", CLAVE = "borrador";
 export const CANAL = "panel-borrador";
+export const urlVista = (ruta: string) => "/admin/vista?ruta=" + encodeURIComponent(ruta);
 
 function abrir() {
   return new Promise<IDBDatabase>((ok, mal) => {

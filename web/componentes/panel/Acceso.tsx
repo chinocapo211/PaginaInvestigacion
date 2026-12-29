@@ -1,13 +1,18 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Panel from "./Panel";
 
-/** Muestra el ingreso o el panel, según haya sesión. */
-export default function Acceso({ conSesion, problema }: { conSesion: boolean; problema: string }) {
-  const [dentro, setDentro] = useState(conSesion);
+/** Pide usuario y contraseña cada vez que se abre el panel, aunque se haya ingresado hace un rato. */
+export default function Acceso({ problema }: { problema: string }) {
+  const [dentro, setDentro] = useState(false);
   const [error, setError] = useState(problema);
   const [enviando, setEnviando] = useState(false);
+  const cierre = useRef<Promise<unknown>>(undefined);
+
+  // Si quedó abierta una sesión anterior, se cierra
+  useEffect(() => { cierre.current = fetch("/api/admin/salir", { method: "POST" }).catch(() => {}); }, []);
+
   const alSalir = useCallback((motivo?: string) => { setDentro(false); setError(motivo ?? ""); }, []);
 
   if (dentro) return <Panel alSalir={alSalir} />;
@@ -17,6 +22,7 @@ export default function Acceso({ conSesion, problema }: { conSesion: boolean; pr
     const f = new FormData(e.currentTarget);
     setEnviando(true);
     try {
+      await cierre.current; // que no cierre la sesión que se está por abrir
       const r = await fetch("/api/admin/ingresar", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ usuario: f.get("usuario"), clave: f.get("clave") }),

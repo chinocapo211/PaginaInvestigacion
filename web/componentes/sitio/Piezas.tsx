@@ -33,8 +33,8 @@ function Renglones({ texto }: { texto: string }) {
 }
 
 /** Párrafos separados por una línea en blanco. */
-export function Parrafos({ texto }: { texto: string }) {
-  return texto.split(/\n\s*\n/).filter((p) => p.trim()).map((p, i) => <p key={i}><Renglones texto={p.trim()} /></p>);
+export function Parrafos({ texto, bloque }: { texto: string; bloque?: number }) {
+  return texto.split(/\n\s*\n/).filter((p) => p.trim()).map((p, i) => <p key={i} data-bloque={bloque}><Renglones texto={p.trim()} /></p>);
 }
 
 /* ---------- Tarjetas ---------- */

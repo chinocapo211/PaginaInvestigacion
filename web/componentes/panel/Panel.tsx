@@ -5,10 +5,11 @@ import type { Contenido } from "@/lib/tipos";
 import { normalizar } from "@/lib/contenido";
 import Apariencia from "./Apariencia";
 import Ayuda from "./Ayuda";
-import { cargarBorrador, fotosPendientes, guardarBorrador, hayCambios, limpiar, type Estado } from "./borrador";
+import { cargarBorrador, fotosPendientes, guardarBorrador, hayCambios, limpiar, urlVista, type Estado } from "./borrador";
 import Campos, { CtxPanel } from "./Campos";
 import { OBJETOS, SECCIONES, type ClaveLista } from "./config";
-import Lista, { ApareceEn, urlVista } from "./Lista";
+import Lista, { ApareceEn } from "./Lista";
+import VistaEnVivo from "./VistaEnVivo";
 
 const PESTANAS = [
   ["ayuda", "Cómo funciona"], ["noticias", "Noticias"], ["marcos", "Marcos conceptuales"], ["lineas", "Líneas de investigación"],
@@ -155,8 +156,13 @@ export default function Panel({ alSalir }: { alSalir: (motivo?: string) => void 
         <div className="adm-card">
           <div className="adm-toolbar"><h2>{o.titulo}</h2></div>
           <p className="adm-help">{o.ayuda} {o.donde && <ApareceEn lugares={o.donde} />}</p>
-          <Campos key={k} campos={o.campos} item={d[k]} cambiar={(c, v) => cambiar({ ...d, [k]: { ...d[k], [c]: v } })} />
-          <p className="adm-help">Los cambios se guardan solos como borrador. Tocá “Publicar” para que se vean en el sitio.</p>
+          <div className="con-lado">
+            <div>
+              <Campos key={k} campos={o.campos} item={d[k]} cambiar={(c, v) => cambiar({ ...d, [k]: { ...d[k], [c]: v } })} />
+              <p className="adm-help">Los cambios se guardan solos como borrador. Tocá “Publicar” para que se vean en el sitio.</p>
+            </div>
+            <VistaEnVivo key={k} data={d} ruta={k === "contacto" ? "/#contacto" : "/#noticias"} />
+          </div>
         </div>
       );
     }

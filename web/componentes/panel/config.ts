@@ -17,7 +17,7 @@ type Lugar = [nombre: string, ruta: string] | null;
 type DefBloque = { nombre: string; icono: string; desc: string; campos: Campo[]; ayuda?: string; nuevo?: Partial<Bloque> };
 export type Formulario = { titulo: string; ayuda: string; campos: Campo[]; donde?: Lugar[] };
 export type Seccion = Omit<Formulario, "donde"> & {
-  singular: string; conPagina?: boolean; ancho?: boolean; nuevasArriba?: boolean;
+  singular: string; conPagina?: boolean; nuevasArriba?: boolean;
   limite?: (d: Contenido) => number;
   tarjeta?: { img: string; titulo: string; texto: string; fecha?: string; mas?: string };
   resumen: (x: Item, d: Contenido) => [string, string];
@@ -74,7 +74,7 @@ export const TIPOS_BLOQUE: Record<TipoBloque, DefBloque> = {
 /* ---------- Listas ---------- */
 export const SECCIONES: Record<ClaveLista, Seccion> = {
   marcos: {
-    titulo: "Marcos conceptuales", singular: "marco conceptual", conPagina: true, ancho: true,
+    titulo: "Marcos conceptuales", singular: "marco conceptual", conPagina: true,
     limite: () => 1,
     ayuda: "El primero de la lista es el que aparece en la portada. Para cambiarlo, usá las flechas ↑ ↓.",
     campos: [
@@ -106,7 +106,7 @@ export const SECCIONES: Record<ClaveLista, Seccion> = {
     }
   },
   lineas: {
-    titulo: "Líneas de investigación", singular: "línea", conPagina: true, ancho: true,
+    titulo: "Líneas de investigación", singular: "línea", conPagina: true,
     limite: (d) => d.ajustes.portadaLineas,
     ayuda: "Las primeras de la lista aparecen en la portada (cuántas, se elige en Ajustes).",
     campos: [
@@ -164,7 +164,7 @@ export const SECCIONES: Record<ClaveLista, Seccion> = {
     }
   },
   noticias: {
-    titulo: "Noticias", singular: "noticia", conPagina: true, ancho: true, nuevasArriba: true,
+    titulo: "Noticias", singular: "noticia", conPagina: true, nuevasArriba: true,
     limite: (d) => d.ajustes.portadaNoticias,
     ayuda: "Las primeras de la lista aparecen en la portada (cuántas, se elige en Ajustes). Las nuevas se agregan arriba.",
     campos: [

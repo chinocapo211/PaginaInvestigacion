@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Apariencia as Ap } from "@/lib/tipos";
 import { APARIENCIA, APARIENCIA_ORIGINAL, type Opcion } from "@/lib/apariencia";
-import { urlVista } from "./Lista";
+import { urlVista } from "./borrador";
 
 /* Pocas opciones y todas cerradas (están en lib/apariencia.ts): no hay colores libres. */
 const GRUPOS: { k: keyof Ap; titulo: string; ayuda?: string }[] = [

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import type { Contenido, Lang } from "@/lib/tipos";
 import { varsApariencia } from "@/lib/apariencia";
+import { normalizar } from "@/lib/contenido";
 import * as Paginas from "@/componentes/sitio/Paginas";
 import { CANAL, cargarBorrador, conFotos } from "./borrador";
 
@@ -30,23 +31,42 @@ function Pagina({ d, lugar: { camino, lang } }: { d: Contenido; lugar: Lugar }) 
   return <Paginas.NoEncontrada {...p} />;
 }
 
-/** El sitio dibujado con el borrador de este navegador. Se actualiza solo mientras se edita en el panel. */
+/** El sitio dibujado con el borrador de este navegador. Se actualiza solo mientras se edita en el panel.
+    Con "vivo" (al lado de un formulario) muestra lo que manda el panel, aunque todavía no se haya guardado. */
 export default function Vista() {
-  const [data, setData] = useState<Contenido | null | undefined>(undefined); // undefined: cargando; null: no hay
+  const [crudo, setCrudo] = useState<Contenido | null | undefined>(undefined); // undefined: cargando; null: no hay
+  const [fotos, setFotos] = useState<Record<string, string>>({});
+  const [vivo, setVivo] = useState(false);
+  const [bloque, setBloque] = useState<number>(); // el que se está editando
   const [lugar, setLugar] = useState<Lugar | null>(null);
   const [suelta, setSuelta] = useState(false); // en su propia pestaña (no dentro del panel)
 
   useEffect(() => {
     setLugar(leerLugar(new URLSearchParams(location.search).get("ruta") || "/"));
     setSuelta(window.self === window.top);
-    const cargar = () => cargarBorrador().then((e) => setData(e ? conFotos(e.data, e.fotos) : null), () => setData(null));
+    if (new URLSearchParams(location.search).has("vivo") && window.self !== window.top) {
+      setVivo(true);
+      const recibir = (e: MessageEvent) => {
+        if (e.origin !== location.origin || e.source !== window.parent) return;
+        if (e.data?.fotos) setFotos(e.data.fotos);
+        if (e.data?.data) { setCrudo(e.data.data); setBloque(e.data.bloque); }
+      };
+      window.addEventListener("message", recibir);
+      window.parent.postMessage("vista-lista", location.origin);
+      return () => window.removeEventListener("message", recibir);
+    }
+    const cargar = () => cargarBorrador().then((e) => {
+      setFotos(e?.fotos ?? {});
+      setCrudo(e ? normalizar(e.data) : null);
+    }, () => setCrudo(null));
     cargar();
     const canal = new BroadcastChannel(CANAL);
     canal.onmessage = cargar;
     return () => canal.close();
   }, []);
 
-  const apariencia = data?.apariencia;
+  const data = useMemo(() => crudo && conFotos(crudo, fotos), [crudo, fotos]);
+  const apariencia = crudo?.apariencia;
   useEffect(() => {
     if (!apariencia) return;
     const html = document.documentElement;
@@ -63,9 +83,22 @@ export default function Vista() {
     const esSeccion = el.tagName === "SECTION" || el.tagName === "MAIN";
     const blanco = el.closest<HTMLElement>("a") ?? el;
     if (!esSeccion) blanco.classList.add("is-target");
-    const t = setTimeout(() => blanco.scrollIntoView({ block: esSeccion ? "start" : "center" }), 80);
-    return () => { clearTimeout(t); blanco.classList.remove("is-target"); };
-  }, [listo, lugar]);
+    // Al lado de un formulario se repite, porque la página se acomoda mientras cargan las imágenes
+    const ts = (vivo ? [80, 400, 900] : [80]).map((ms) =>
+      setTimeout(() => blanco.scrollIntoView({ block: esSeccion ? "start" : "center", behavior: vivo ? "instant" : "auto" }), ms));
+    return () => { ts.forEach(clearTimeout); blanco.classList.remove("is-target"); };
+  }, [listo, lugar, vivo]);
+
+  // Marca el bloque que se está editando y, si no se ve, va hasta ahí
+  useEffect(() => {
+    if (!data || bloque === undefined) return;
+    if (bloque < 0) { window.scrollTo({ top: 0 }); return; }
+    const partes = [...document.querySelectorAll<HTMLElement>(`[data-bloque="${bloque}"]`)];
+    partes.forEach((x) => x.classList.add("se-edita"));
+    const seVe = partes.some((x) => { const r = x.getBoundingClientRect(); return r.bottom > 90 && r.top < window.innerHeight - 40; });
+    if (!seVe) partes[0]?.scrollIntoView({ block: "center" });
+    return () => partes.forEach((x) => x.classList.remove("se-edita"));
+  }, [data, bloque, lugar]);
 
   // Los links internos navegan dentro de la vista previa
   function alHacerClic(e: MouseEvent) {
@@ -73,6 +106,11 @@ export default function Vista() {
     const href = a?.getAttribute("href") ?? "";
     if (!lugar || !/^[/#]/.test(href) || href.startsWith("/admin") || a?.target === "_blank") return;
     e.preventDefault();
+    if (vivo) { // al lado de un formulario solo se cambia de idioma, para no perder de vista lo que se edita
+      const nuevo = leerLugar(href);
+      if (nuevo.camino === lugar.camino && !nuevo.ancla) setLugar({ ...lugar, lang: nuevo.lang });
+      return;
+    }
     const ruta = href.startsWith("#") ? (lugar.lang === "en" ? "/en" : "") + lugar.camino + href : href;
     history.replaceState(null, "", "/admin/vista?ruta=" + encodeURIComponent(ruta));
     setLugar(leerLugar(ruta));
@@ -80,10 +118,10 @@ export default function Vista() {
 
   const pagina = useMemo(() => data && lugar && <Pagina d={data} lugar={lugar} />, [data, lugar]);
 
-  if (data === null) return <p className="container" style={{ padding: 40 }}>No hay un borrador en este navegador. <a href="/admin">Ir al panel</a></p>;
+  if (crudo === null) return <p className="container" style={{ padding: 40 }}>No hay un borrador en este navegador. <a href="/admin">Ir al panel</a></p>;
   return (
     <div onClickCapture={alHacerClic}>
-      {suelta && <div className="preview-bar">Vista previa del borrador: así va a quedar cuando publiques · <a href="/admin">Panel</a></div>}
+      {suelta && <div className="preview-bar">Vista previa del borrador: así va a quedar cuando publiques. Para seguir editando, volvé a la pestaña del panel.</div>}
       {pagina}
     </div>
   );

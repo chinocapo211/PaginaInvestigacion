@@ -4,10 +4,9 @@ import { Fragment, useState } from "react";
 import type { Bloque, Contenido } from "@/lib/tipos";
 import { useFoto } from "./Campos";
 import { camposPlanos, SECCIONES, type ClaveLista, type Item } from "./config";
+import { urlVista } from "./borrador";
 import Editor from "./Editor";
 import { slug } from "./fotos";
-
-export const urlVista = (ruta: string) => "/admin/vista?ruta=" + encodeURIComponent(ruta);
 
 export function ApareceEn({ lugares }: { lugares: ([string, string] | null)[] }) {
   const lista = lugares.filter((x) => x !== null);
@@ -42,12 +41,15 @@ export default function Lista({ clave, d, cambiar }: { clave: ClaveLista; d: Con
     setEditando({ i: -1, item: { ...item, ...sec.nuevo } });
   }
 
+  /** La lista con el elemento que se está editando (o agregando) en su lugar. */
+  function conItem(item: Item) {
+    if (editando!.i >= 0) return lista.map((x, j) => (j === editando!.i ? item : x));
+    return sec.nuevasArriba ? [item, ...lista] : [...lista, item];
+  }
+
   function guardar(item: Item) {
-    if (editando!.i >= 0) guardarLista(lista.map((x, j) => (j === editando!.i ? item : x)));
-    else {
-      if (sec.conPagina) item = { ...item, id: idUnico(lista, item.titulo_es) };
-      guardarLista(sec.nuevasArriba ? [item, ...lista] : [...lista, item]);
-    }
+    if (editando!.i < 0 && sec.conPagina) item = { ...item, id: idUnico(lista, item.titulo_es) };
+    guardarLista(conItem(item));
     setEditando(null);
   }
 
@@ -106,7 +108,9 @@ export default function Lista({ clave, d, cambiar }: { clave: ClaveLista; d: Con
           );
         })}
       </ol>
-      {editando && <Editor seccion={sec} inicial={editando.item} nuevo={editando.i < 0} guardar={guardar} cerrar={() => setEditando(null)} />}
+      {editando && <Editor seccion={sec} inicial={editando.item} nuevo={editando.i < 0} guardar={guardar}
+        conItem={(x) => ({ ...d, [clave]: conItem(x) })}
+        ruta={sec.conPagina ? `/${clave}/${editando.item.id}` : sec.donde(editando.item, d, 0)[0]?.[1] ?? "/"} cerrar={() => setEditando(null)} />}
     </div>
   );
 }

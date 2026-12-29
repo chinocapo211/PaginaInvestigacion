@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 /* Sesión del panel: una sola cuenta, definida con ADMIN_USUARIO y ADMIN_CLAVE en la configuración del servidor.
    Al ingresar se guarda una cookie firmada. Si se cambia la clave, todas las sesiones abiertas dejan de valer. */
 const COOKIE = "sesion-panel";
-const DURACION = 7 * 24 * 60 * 60; // una semana, en segundos
+const DURACION = 12 * 60 * 60; // 12 horas, en segundos
 // En internet la contraseña tiene que ser larga; en la computadora de desarrollo sirve cualquiera (admin / admin)
 const CLAVE_MINIMA = process.env.NODE_ENV === "production" ? 10 : 1;
 
@@ -37,7 +37,7 @@ export function credencialesValidas(usuario: string, clave: string) {
 export async function abrirSesion() {
   const vence = Math.floor(Date.now() / 1000) + DURACION;
   (await cookies()).set(COOKIE, `${vence}.${firmar(vence)}`, {
-    httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: DURACION,
+    httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", // sin fecha: el navegador la borra al cerrarse
   });
 }
 
