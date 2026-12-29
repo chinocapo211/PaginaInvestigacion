@@ -271,7 +271,9 @@ export const OBJETOS: Record<"contacto" | "ajustes", Formulario> = {
       { k: "mapaLink", label: "Link de Google Maps", tipo: "mapa" },
       { k: "mapa", label: "Dirección para buscar en el mapa (si no pegás un link)", ph: "Iguazú 341, Buenos Aires, Argentina",
         ayuda: "Solo se usa si el link de arriba queda vacío o no alcanza para ubicar el lugar. Si también queda vacía, se usan la calle y la ciudad." },
-      { k: "cursosUrl", label: "Enlace a cursos de doctorado", tipo: "url" }
+      { seccion: "Cursos de doctorado" },
+      { k: "mostrarCursos", tipo: "check", label: "Mostrar el enlace a los cursos de doctorado", ayuda: "Aparece en Contacto y en el pie de todas las páginas." },
+      { k: "cursosUrl", label: "Dirección de la página de cursos", tipo: "url", ph: "https://..." }
     ]
   },
   ajustes: {
@@ -285,10 +287,7 @@ export const OBJETOS: Record<"contacto" | "ajustes", Formulario> = {
         { k: "portadaLineas", label: "Cantidad de líneas en la portada", tipo: "numero",
           ayuda: "Se muestran las primeras de la lista de Líneas. Si hay más, aparece el botón “Ver todas las líneas”." }
       ] },
-      { tipo: "nota", texto: "Marcos conceptuales: en la portada aparece siempre uno solo, el primero de su lista." },
-      { seccion: "Avisos" },
-      { k: "mostrarAvisosEjemplo", tipo: "check", label: "Mostrar los recuadros amarillos de “Contenido de ejemplo”",
-        ayuda: "Desmarcalo cuando hayas reemplazado el contenido de ejemplo por el real." }
+      { tipo: "nota", texto: "Marcos conceptuales: en la portada aparece siempre uno solo, el primero de su lista." }
     ]
   }
 };

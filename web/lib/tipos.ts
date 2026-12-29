@@ -45,9 +45,9 @@ export type Contacto = {
   departamento_es: string; departamento_en: string;
   institucion_es: string; institucion_en: string;
   calle: string; codigoPostal: string; ciudad_es: string; ciudad_en: string;
-  mapa: string; cursosUrl: string; mapaLink: string;
+  mapa: string; cursosUrl: string; mostrarCursos: boolean; mapaLink: string;
 };
-export type Ajustes = { mostrarAvisosEjemplo: boolean; portadaNoticias: number; portadaLineas: number };
+export type Ajustes = { portadaNoticias: number; portadaLineas: number };
 export type Apariencia = { paleta: string; letra: string; esquinas: string; animacion: string };
 
 export type Contenido = {

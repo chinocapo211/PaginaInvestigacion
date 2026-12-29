@@ -2,7 +2,7 @@
    las usa tanto el sitio publicado (app/[lang]) como la vista previa del panel (app/admin/vista). */
 import type { ReactNode } from "react";
 import type { Contenido, Lang } from "@/lib/tipos";
-import { imagen, lineasPortada, mapaInfo, marcosPortada, noticiasPortada, tx, urlSegura } from "@/lib/contenido";
+import { enlaceCursos, imagen, lineasPortada, mapaInfo, marcosPortada, noticiasPortada, tx } from "@/lib/contenido";
 import Bloques from "./Bloques";
 import Encabezado from "./Encabezado";
 import Pie from "./Pie";
@@ -56,7 +56,7 @@ export function Portada({ d, lang }: Props) {
   const noticias = noticiasPortada(d), lineas = lineasPortada(d), marcos = marcosPortada(d);
   const c = d.contacto;
   const mapa = mapaInfo(c);
-  const cursos = urlSegura(c.cursosUrl);
+  const cursos = enlaceCursos(c);
   return (
     <Marco d={d} lang={lang} ruta="/">
       <section className="hero">
@@ -190,7 +190,7 @@ export function PaginaNoticias({ d, lang }: Props) {
     <Marco d={d} lang={lang} ruta="/noticias">
       <Titular lang={lang} a="/#noticias" volver={tx(lang, "Inicio", "Home")} titulo={tx(lang, "Noticias", "News")}
         bajada={tx(lang, "Novedades del laboratorio, de la más reciente a la más antigua.", "Lab updates, from newest to oldest.")} />
-      <section className="section"><div className="container"><div className="news news-all">
+      <section className="section"><div className="container"><div className="news">
         {d.noticias.length ? d.noticias.map((n) => <TarjetaNoticia key={n.id} n={n} lang={lang} />)
           : <Vacio lang={lang} es="No hay noticias por ahora." en="No news yet." />}
       </div></div></section>

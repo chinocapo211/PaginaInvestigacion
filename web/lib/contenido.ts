@@ -6,7 +6,7 @@ const CON_PAGINA = ["marcos", "lineas", "noticias"] as const;
 
 const CONTACTO_VACIO: Contacto = {
   email: "", departamento_es: "", departamento_en: "", institucion_es: "", institucion_en: "",
-  calle: "", codigoPostal: "", ciudad_es: "", ciudad_en: "", mapa: "", cursosUrl: "", mapaLink: "",
+  calle: "", codigoPostal: "", ciudad_es: "", ciudad_en: "", mapa: "", cursosUrl: "", mostrarCursos: true, mapaLink: "",
 };
 
 function limiteValido(n: unknown, porDefecto: number) {
@@ -19,7 +19,6 @@ export function normalizar(original: unknown): Contenido {
   const d = structuredClone(original ?? {}) as Partial<Contenido>;
   const a = d.ajustes;
   d.ajustes = {
-    mostrarAvisosEjemplo: a?.mostrarAvisosEjemplo ?? true,
     portadaNoticias: limiteValido(a?.portadaNoticias, 1),
     portadaLineas: limiteValido(a?.portadaLineas, 3),
   };
@@ -87,6 +86,9 @@ export function urlSegura(u?: string) {
   if (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(v)) return "https://" + v; // "www.itba.edu.ar"
   return "/" + v;
 }
+
+/** Enlace a los cursos de doctorado, o "" si no hay o se eligió no mostrarlo. */
+export const enlaceCursos = (c: Contacto) => (c.mostrarCursos ? urlSegura(c.cursosUrl) : "");
 
 export const esExterna = (u: string) => /^https?:/i.test(u);
 

@@ -225,8 +225,8 @@
       "titulo_en": "Sample research line",
       "corto_es": "Ejemplo",
       "corto_en": "Sample",
-      "resumen_es": "Contenido de ejemplo: así se ve una línea que no está destacada. No aparece en la portada, pero sí en “Ver todas las líneas”.",
-      "resumen_en": "Sample content: this is how a non-featured line looks. It is not on the home page, but it appears under “See all research lines”.",
+      "resumen_es": "Resumen de la línea de investigación.",
+      "resumen_en": "Summary of the research line.",
       "imagen": "",
       "contenido": [
         {
@@ -386,8 +386,8 @@
       "fecha": "2026",
       "titulo_es": "Nombre buenisimo",
       "titulo_en": "Sample news item",
-      "texto_es": "Contenido de ejemplo: esta noticia no está destacada, así que no sale en la portada pero sí en “Ver todas las noticias”.",
-      "texto_en": "Sample content: this item is not featured, so it is not on the home page but it appears under “See all news”.",
+      "texto_es": "",
+      "texto_en": "",
       "imagen": "",
       "contenido": [
         {

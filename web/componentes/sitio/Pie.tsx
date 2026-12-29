@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { Contenido, Lang } from "@/lib/tipos";
-import { lineasPortada, tx, urlSegura } from "@/lib/contenido";
+import { enlaceCursos, lineasPortada, tx } from "@/lib/contenido";
 import { Direccion, Enlace } from "./Piezas";
 
 export default function Pie({ d, lang }: { d: Contenido; lang: Lang }) {
   const nombre = tx(lang, "Laboratorio de Navegación & Neurocognición", "Navigation & Neurocognition Laboratory");
   const lineas = lineasPortada(d);
-  const cursos = urlSegura(d.contacto.cursosUrl);
+  const cursos = enlaceCursos(d.contacto);
   return (
     <footer className="site-footer">
       <div className="container">

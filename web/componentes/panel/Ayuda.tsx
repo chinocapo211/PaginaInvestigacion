@@ -27,7 +27,7 @@ export default function Ayuda() {
     <li><strong>Personas:</strong> el equipo.</li>
     <li><strong>Contacto:</strong> email, dirección y mapa (aparecen en la portada y en el pie de todas las páginas).</li>
     <li><strong>Apariencia:</strong> colores, tipo de letra y otros detalles del diseño.</li>
-    <li><strong>Ajustes:</strong> cuántas noticias y líneas salen en la portada, y los recuadros de “contenido de ejemplo”.</li>
+    <li><strong>Ajustes:</strong> cuántas noticias y líneas salen en la portada.</li>
   </ul>
 
   <h3>2. Cada sección es una lista</h3>
