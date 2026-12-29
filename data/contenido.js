@@ -138,8 +138,18 @@ window.SITE_DATA = {
           "tipo": "lista",
           "items_es": "Registro con micrófonos ultrasónicos durante tareas de aprendizaje, memoria e interacción social.\nDetección y clasificación automática de llamadas a partir de espectrogramas.\nAnálisis conjunto con la conducta y las trayectorias de los animales.",
           "items_en": "Recording with ultrasonic microphones during learning, memory, and social interaction tasks.\nAutomatic detection and classification of calls from spectrograms.\nJoint analysis with the animals' behavior and trajectories."
+        },
+        {
+          "tipo": "personas",
+          "titulo_es": "Personas en este proyecto",
+          "titulo_en": "People in this project",
+          "personas": [
+            "p1",
+            "p2"
+          ]
         }
-      ]
+      ],
+      "mostrarPublicaciones": true
     },
     {
       "id": "desorientacion",
@@ -160,8 +170,17 @@ window.SITE_DATA = {
           "tipo": "parrafo",
           "texto_es": "La integración de trayectoria es la capacidad de estimar la propia posición combinando señales internas de movimiento (vestibulares, propioceptivas y motoras) sin depender de referencias externas. Es un mecanismo central de la navegación en mamíferos.\n\nCuando esas señales entran en conflicto con lo que se percibe, como ocurre en el vuelo sin referencias visuales, aparece la desorientación espacial. Estudiamos cómo se construye y cómo se rompe esa estimación interna en el espacio terrestre y aéreo.",
           "texto_en": "Path integration is the ability to estimate one’s own position by combining internal self-motion signals (vestibular, proprioceptive, and motor) without relying on external landmarks. It is a core mechanism of navigation in mammals.\n\nWhen those signals conflict with what is perceived, as happens when flying without visual references, spatial disorientation arises. We study how this internal estimate is built and how it breaks down in terrestrial and aerial space."
+        },
+        {
+          "tipo": "personas",
+          "titulo_es": "Personas en este proyecto",
+          "titulo_en": "People in this project",
+          "personas": [
+            "p3"
+          ]
         }
-      ]
+      ],
+      "mostrarPublicaciones": true
     },
     {
       "id": "navegacion",
@@ -182,8 +201,17 @@ window.SITE_DATA = {
           "tipo": "parrafo",
           "texto_es": "La ecología del movimiento estudia por qué, cómo, cuándo y hacia dónde se mueven los organismos. Registramos las trayectorias de los animales mientras exploran laberintos y entornos con múltiples caminos posibles.\n\nA partir de esos recorridos analizamos cómo aprenden a navegar de forma eficiente: qué rutas eligen, cómo combinan exploración y explotación, y cómo cambian sus estrategias con la experiencia.",
           "texto_en": "Movement ecology studies why, how, when, and where organisms move. We record animals’ trajectories as they explore mazes and environments with many possible routes.\n\nFrom these paths we analyze how they learn to navigate efficiently: which routes they choose, how they balance exploration and exploitation, and how their strategies change with experience."
+        },
+        {
+          "tipo": "personas",
+          "titulo_es": "Personas en este proyecto",
+          "titulo_en": "People in this project",
+          "personas": [
+            "p4"
+          ]
         }
-      ]
+      ],
+      "mostrarPublicaciones": true
     },
     {
       "id": "linea-de-ejemplo",
@@ -215,7 +243,8 @@ window.SITE_DATA = {
           "items_es": "Primer objetivo de ejemplo.\nSegundo objetivo de ejemplo.",
           "items_en": "First sample goal.\nSecond sample goal."
         }
-      ]
+      ],
+      "mostrarPublicaciones": true
     }
   ],
   "personas": [
@@ -225,10 +254,7 @@ window.SITE_DATA = {
       "rol_es": "Directora del laboratorio",
       "rol_en": "Lab Director",
       "foto": "",
-      "linkedin": "#",
-      "lineas": [
-        "ultrasonidos"
-      ]
+      "linkedin": "#"
     },
     {
       "id": "p2",
@@ -236,10 +262,7 @@ window.SITE_DATA = {
       "rol_es": "Becario/a doctoral",
       "rol_en": "PhD Student",
       "foto": "",
-      "linkedin": "#",
-      "lineas": [
-        "ultrasonidos"
-      ]
+      "linkedin": "#"
     },
     {
       "id": "p3",
@@ -247,10 +270,7 @@ window.SITE_DATA = {
       "rol_es": "Investigador/a",
       "rol_en": "Researcher",
       "foto": "",
-      "linkedin": "#",
-      "lineas": [
-        "desorientacion"
-      ]
+      "linkedin": "#"
     },
     {
       "id": "p4",
@@ -258,17 +278,18 @@ window.SITE_DATA = {
       "rol_es": "Estudiante de grado",
       "rol_en": "Undergraduate Student",
       "foto": "",
-      "linkedin": "#",
-      "lineas": [
-        "navegacion"
-      ]
+      "linkedin": "#"
     }
   ],
   "publicaciones": [
     {
       "id": "pub1",
       "anio": "2026",
-      "autores": "Apellido A, Apellido B, Apellido C.",
+      "autores": [
+        "p1",
+        "p2",
+        "p3"
+      ],
       "titulo": "Título del artículo.",
       "revista": "Nombre de la revista.",
       "url": "",
@@ -281,7 +302,10 @@ window.SITE_DATA = {
     {
       "id": "pub2",
       "anio": "2025",
-      "autores": "Apellido A, Apellido B.",
+      "autores": [
+        "p1",
+        "p4"
+      ],
       "titulo": "Título del artículo.",
       "revista": "Nombre de la revista.",
       "url": "",

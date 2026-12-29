@@ -37,7 +37,12 @@
       { fila: [{ k: "titulo_es", label: "Título (español, opcional)" }, { k: "titulo_en", label: "Título (inglés)" }] },
       { fila: [{ k: "texto_es", label: "Texto (español)", tipo: "textarea" }, { k: "texto_en", label: "Texto (inglés)", tipo: "textarea" }] },
       { fila: [{ k: "resaltado_es", label: "Frase resaltada (español, opcional)", tipo: "textarea" }, { k: "resaltado_en", label: "Frase resaltada (inglés)", tipo: "textarea" }] }],
-      ayuda: "Si ponés varios seguidos, la imagen va alternando de lado. Para separar párrafos, dejá una línea en blanco." }
+      ayuda: "Si ponés varios seguidos, la imagen va alternando de lado. Para separar párrafos, dejá una línea en blanco." },
+    personas: { nombre: "Personas", icono: "☺", desc: "Tarjetas de personas ya cargadas en el sitio.",
+      nuevo: { titulo_es: "Personas en este proyecto", titulo_en: "People in this project", personas: [] }, campos: [
+      { fila: [{ k: "titulo_es", label: "Título (español, opcional)" }, { k: "titulo_en", label: "Título (inglés)" }] },
+      { k: "personas", tipo: "personas" }],
+      ayuda: "Marcá quiénes aparecen: se muestran con su foto, nombre y rol, en el orden de la pestaña Personas. Para sumar a alguien nuevo, primero cargalo en Personas." }
   };
   var GH_KEY = "nn-admin-github";
   var DATA_PATH = "data/contenido.js";
@@ -99,9 +104,12 @@
         { k: "imagen", label: "Imagen de portada", tipo: "imagen", carpeta: "lineas", max: 1600, cuadrada: false, ayuda: "Aparece en la tarjeta y arriba de la página." },
         { tipo: "vistaTarjeta" },
         { paso: 2, titulo: "Cómo se ve la página",
-          texto: "Es lo que se abre al hacer clic en la tarjeta. Arriba aparece el título; debajo, lo que armes acá con bloques. El resumen no se repite en la página. Las personas y publicaciones de la línea se agregan solas al final." },
-        { k: "contenido", tipo: "bloques", carpeta: "lineas" }
+          texto: "Es lo que se abre al hacer clic en la tarjeta. Arriba aparece el título; debajo, lo que armes acá con bloques. El resumen no se repite en la página. Para mostrar a las personas del proyecto, usá el bloque “Personas”." },
+        { k: "contenido", tipo: "bloques", carpeta: "lineas" },
+        { k: "mostrarPublicaciones", tipo: "check", label: "Mostrar publicaciones relacionadas a la línea de investigación",
+          ayuda: "Al final de la página se listan las publicaciones que tengan marcada esta línea (se marca en la pestaña Publicaciones)." }
       ],
+      nuevo: { mostrarPublicaciones: true },
       tarjeta: { img: "imagen", titulo: "titulo_es", texto: "resumen_es", mas: "Ver proyecto →" },
       resumen: function (l) { return [l.titulo_es, l.corto_es || ""]; },
       thumb: function (l) { return { foto: l.imagen, texto: "", cuadrada: true }; },
@@ -115,7 +123,7 @@
     },
     personas: {
       titulo: "Personas", singular: "persona",
-      ayuda: "Aparecen en la sección Personas de la portada y en la página de las líneas que tengan marcadas.",
+      ayuda: "Aparecen en la sección Personas de la portada. Después se pueden sumar a la página de una línea con el bloque “Personas” y elegir como autores de publicaciones.",
       campos: [
         { k: "nombre", label: "Nombre y apellido", req: true },
         { fila: [
@@ -123,13 +131,14 @@
           { k: "rol_en", label: "Rol (inglés)", ph: "PhD Student" }
         ] },
         { k: "foto", label: "Foto", tipo: "imagen", carpeta: "personas", max: 600, ayuda: "Mejor una foto cuadrada. Si no hay, se muestran las iniciales." },
-        { k: "linkedin", label: "Enlace a LinkedIn u otro perfil", tipo: "url", ph: "https://www.linkedin.com/in/..." },
-        { k: "lineas", label: "Líneas de investigación", tipo: "lineas" }
+        { k: "linkedin", label: "Enlace a LinkedIn u otro perfil", tipo: "url", ph: "https://www.linkedin.com/in/..." }
       ],
       resumen: function (p) { return [p.nombre, p.rol_es]; },
       thumb: function (p) { return { foto: p.foto, texto: iniciales(p.nombre) }; },
       donde: function (p) {
-        return [["Portada", "index.html#persona-" + p.id]].concat(enLineas(p, "persona-" + p.id));
+        return [["Portada", "index.html#persona-" + p.id]].concat(lineasDePersona(p.id).map(function (l) {
+          return [l.corto_es || l.titulo_es, lineaUrl(l) + "#persona-" + p.id];
+        }));
       }
     },
     noticias: {
@@ -173,12 +182,13 @@
           { k: "anio", label: "Año", ph: "2026", req: true },
           { k: "url", label: "Enlace (DOI o PDF, opcional)", tipo: "url", ph: "https://doi.org/..." }
         ] },
-        { k: "autores", label: "Autores", ph: "Apellido A, Apellido B.", req: true },
+        { k: "autores", label: "Autores", tipo: "autores", req: true,
+          ayuda: "Se eligen entre las personas cargadas en la pestaña Personas, en el orden en que firman el artículo." },
         { k: "titulo", label: "Título", req: true },
         { k: "revista", label: "Revista" },
         { k: "lineas", label: "Líneas de investigación", tipo: "lineas" }
       ],
-      resumen: function (p) { return [p.titulo, [p.anio, p.autores].filter(Boolean).join(" · ")]; },
+      resumen: function (p) { return [p.titulo, [p.anio, nombresAutores(p)].filter(Boolean).join(" · ")]; },
       donde: function (p) {
         return [["Portada", "index.html#pub-" + p.id]].concat(enLineas(p, "pub-" + p.id));
       }
@@ -285,6 +295,17 @@
       var l = lineaById(id);
       return l ? [l.corto_es || l.titulo_es, lineaUrl(l) + "#" + ancla] : null;
     });
+  }
+  function personaById(id) { return state.data.personas.filter(function (p) { return p.id === id; })[0] || null; }
+  // Líneas en cuya página aparece una persona (por un bloque "Personas")
+  function lineasDePersona(id) {
+    return state.data.lineas.filter(function (l) {
+      return (l.contenido || []).some(function (b) { return b.tipo === "personas" && (b.personas || []).indexOf(id) !== -1; });
+    });
+  }
+  function nombresAutores(p) {
+    var n = (p.autores || []).map(personaById).filter(Boolean).map(function (x) { return x.nombre; });
+    return n.length ? n.join(", ") : (p.autoresTexto || "");
   }
   function camposPlanos(campos) {
     var out = [];
@@ -462,13 +483,21 @@
     if (accion === "borrar") {
       var it = lista[i];
       var nombre = sec.resumen(it)[0] || sec.singular;
-      var extra = tabActual === "lineas" ? " También se quita de las personas y publicaciones que la tengan marcada." : "";
+      var extra = tabActual === "lineas" ? " También se quita de las publicaciones que la tengan marcada."
+        : tabActual === "personas" ? " También se quita de las páginas y publicaciones donde aparece." : "";
       if (!confirm("¿Eliminar “" + nombre + "”? " + (LOCAL ? "Se quita del sitio." : "Se quita del sitio cuando publiques.") + extra)) return;
       lista.splice(i, 1);
       if (tabActual === "lineas") {
-        ["personas", "publicaciones"].forEach(function (k) {
-          state.data[k].forEach(function (x) { x.lineas = (x.lineas || []).filter(function (id) { return id !== it.id; }); });
+        state.data.publicaciones.forEach(function (x) { x.lineas = (x.lineas || []).filter(function (id) { return id !== it.id; }); });
+      }
+      if (tabActual === "personas") {
+        var sinElla = function (id) { return id !== it.id; };
+        ["lineas", "noticias", "marcos"].forEach(function (k) {
+          state.data[k].forEach(function (x) {
+            (x.contenido || []).forEach(function (b) { if (b.tipo === "personas") b.personas = (b.personas || []).filter(sinElla); });
+          });
         });
+        state.data.publicaciones.forEach(function (x) { x.autores = (x.autores || []).filter(sinElla); });
       }
     } else if (accion === "subir" && i > 0) {
       lista.splice(i - 1, 0, lista.splice(i, 1)[0]);
@@ -536,6 +565,13 @@
       return '<div class="adm-field"><span class="adm-label">' + label + '</span><div class="adm-checks">' +
         (opciones || "<small>Todavía no hay líneas cargadas.</small>") + "</div>" + ayuda + "</div>";
     }
+    if (c.tipo === "autores") {
+      return '<div class="adm-field" data-autores="' + c.k + '"><span class="adm-label">' + label + "</span>" +
+        '<ol class="adm-authors" data-lista></ol>' +
+        '<select class="adm-select" data-agregar aria-label="Agregar autor"></select>' +
+        (item.autoresTexto ? "<small>Antes decía: “" + esc(item.autoresTexto) + "”. Elegí esas personas de la lista.</small>" : "") +
+        '<input type="hidden" name="' + c.k + '" value="' + esc(JSON.stringify(v || [])) + '">' + ayuda + "</div>";
+    }
     if (c.tipo === "imagen") {
       var cuadrada = c.cuadrada === false;
       return '<div class="adm-field" data-imagen="' + c.k + '"><span class="adm-label">' + label + '</span>' +
@@ -567,6 +603,12 @@
         item[c.k] = Array.prototype.slice.call(form.querySelectorAll('input[name="' + c.k + '"]:checked')).map(function (x) { return x.value; });
         return;
       }
+      if (c.tipo === "autores") {
+        try { item[c.k] = JSON.parse(form.elements[c.k].value || "[]"); } catch (e) { item[c.k] = []; }
+        if (item[c.k].length) delete item.autoresTexto;
+        else if (c.req) faltan.push(c.label);
+        return;
+      }
       var el = form.elements[c.k];
       if (!el) return;
       if (c.tipo === "check") { item[c.k] = el.checked; return; }
@@ -585,7 +627,7 @@
 
   function abrirEditor(tab, index) {
     var sec = SECCIONES[tab];
-    var item = index >= 0 ? clone(state.data[tab][index]) : { id: nuevoId() };
+    var item = index >= 0 ? clone(state.data[tab][index]) : Object.assign({ id: nuevoId() }, clone(sec.nuevo || {}));
     edicion = { tab: tab, index: index, item: item };
     $("#editor-titulo").textContent = (index >= 0 ? "Editar " : "Agregar ") + sec.singular;
     $("#editor-campos").innerHTML = camposHtml(sec.campos, item);
@@ -594,6 +636,7 @@
     camposPlanos(sec.campos).forEach(function (c) {
       if (c.tipo === "imagen") prepararImagen(c);
       if (c.tipo === "bloques") prepararBloques(c);
+      if (c.tipo === "autores") prepararAutores(c);
     });
     prepararVistaTarjeta(sec);
 
@@ -629,6 +672,48 @@
       });
       ev.target.value = "";
     });
+  }
+
+  // Autores de una publicación: personas cargadas, en orden (se guardan como lista de ids en un campo oculto)
+  function prepararAutores(c) {
+    var box = document.querySelector('[data-autores="' + c.k + '"]');
+    var hidden = box.querySelector("input[type=hidden]");
+    var ol = box.querySelector("[data-lista]");
+    var select = box.querySelector("[data-agregar]");
+    var ids = (edicion.item[c.k] || []).filter(personaById);
+    function pintar() {
+      hidden.value = JSON.stringify(ids);
+      ol.hidden = !ids.length;
+      ol.innerHTML = ids.map(function (id, i) {
+        var p = personaById(id);
+        return "<li><span>" + esc(p.nombre) + (p.rol_es ? " <em>· " + esc(p.rol_es) + "</em>" : "") + "</span>" +
+          '<span class="adm-actions">' +
+          '<button type="button" class="adm-btn small ghost" data-a="-1" data-i="' + i + '" aria-label="Subir"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+          '<button type="button" class="adm-btn small ghost" data-a="1" data-i="' + i + '" aria-label="Bajar"' + (i === ids.length - 1 ? " disabled" : "") + ">↓</button>" +
+          '<button type="button" class="adm-btn small danger" data-a="quitar" data-i="' + i + '">Quitar</button>' +
+          "</span></li>";
+      }).join("");
+      var libres = state.data.personas.filter(function (p) { return ids.indexOf(p.id) === -1; });
+      var primera = !state.data.personas.length ? "Todavía no hay personas cargadas: agregalas en la pestaña Personas"
+        : libres.length ? "+ Agregar autor…" : "Ya están todas las personas";
+      select.innerHTML = '<option value="">' + esc(primera) + "</option>" + libres.map(function (p) {
+        return '<option value="' + esc(p.id) + '">' + esc(p.nombre) + (p.rol_es ? " · " + esc(p.rol_es) : "") + "</option>";
+      }).join("");
+      select.disabled = !libres.length;
+    }
+    select.addEventListener("change", function () {
+      if (select.value) ids.push(select.value);
+      pintar();
+    });
+    ol.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-a]");
+      if (!b) return;
+      var i = Number(b.getAttribute("data-i")), a = b.getAttribute("data-a");
+      if (a === "quitar") ids.splice(i, 1);
+      else ids.splice(i + Number(a), 0, ids.splice(i, 1)[0]);
+      pintar();
+    });
+    pintar();
   }
 
   // Achica la imagen elegida y la deja pendiente de subir; devuelve la ruta que tendrá en el sitio
@@ -684,6 +769,15 @@
           '<label class="adm-btn small">' + (v ? "Cambiar imagen…" : "Elegir imagen…") + '<input type="file" accept="image/*" hidden data-b-file="' + i + '"></label>' +
           "</div></div>";
       }
+      if (f.tipo === "personas") {
+        var sel = b.personas || [];
+        var ops = state.data.personas.map(function (p) {
+          return '<label><input type="checkbox" data-b-pers="' + i + '" value="' + esc(p.id) + '"' + (sel.indexOf(p.id) !== -1 ? " checked" : "") + "> " +
+            esc(p.nombre) + (p.rol_es ? ' <span class="adm-muted">· ' + esc(p.rol_es) + "</span>" : "") + "</label>";
+        }).join("");
+        return '<div class="adm-field"><span class="adm-label">Personas que aparecen</span><div class="adm-checks">' +
+          (ops || '<span class="adm-muted">Todavía no hay personas cargadas: agregalas en la pestaña Personas.</span>') + "</div></div>";
+      }
       var input = f.tipo === "textarea"
         ? "<textarea" + attrs + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : "") + ">" + esc(v) + "</textarea>"
         : '<input type="text"' + attrs + ' value="' + esc(v) + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : "") + ">";
@@ -723,6 +817,11 @@
     });
     cont.addEventListener("change", function (ev) {
       var el = ev.target;
+      if (el.hasAttribute("data-b-pers")) {
+        var bp = el.getAttribute("data-b-pers");
+        lista[Number(bp)].personas = Array.prototype.map.call(cont.querySelectorAll('[data-b-pers="' + bp + '"]:checked'), function (x) { return x.value; });
+        return;
+      }
       if (!el.hasAttribute("data-b-file")) return;
       var i = Number(el.getAttribute("data-b-file"));
       var file = el.files && el.files[0];
@@ -756,7 +855,8 @@
     });
     form.querySelectorAll("[data-add-bloque]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        lista.push({ tipo: btn.getAttribute("data-add-bloque") });
+        var t = btn.getAttribute("data-add-bloque");
+        lista.push(Object.assign({ tipo: t }, clone(TIPOS_BLOQUE[t].nuevo || {})));
         pintar();
         var bloques = cont.querySelectorAll(".adm-block");
         var ultimo = bloques[bloques.length - 1];

@@ -217,3 +217,13 @@ body.adm { background: var(--bg-soft); font-size: 15px; }
 .adm-guide-table td:first-child { white-space: nowrap; font-weight: 600; color: var(--navy); width: 1%; }
 .adm-guide-table .adm-pal-ico { margin-right: 6px; }
 .adm-guide-page code { background: var(--bg-soft); border-radius: 4px; padding: 1px 5px; font-size: .85em; }
+
+/* Bloque "Personas" y autores de publicaciones (se eligen entre las personas cargadas) */
+.adm-block .adm-checks label { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--ink); margin: 0; }
+.adm-muted { color: var(--ink-soft); font-size: .85rem; }
+.adm-authors { list-style: decimal; margin: 0 0 8px; padding-left: 1.4em; }
+.adm-authors li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.adm-authors li::marker { color: var(--ink-soft); }
+.adm-authors em { color: var(--ink-soft); font-style: normal; font-size: .85rem; }
+.adm-authors .adm-actions { width: auto; flex: 0 0 auto; }
+.adm-select { width: 100%; font: 400 .95rem var(--font-body); color: var(--ink); border: 1px solid #cfd7e0; border-radius: 8px; padding: 9px 11px; background: #fff; }

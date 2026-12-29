@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261115b">
-  <script src="assets/js/main.js?v=20261115b"></script>
-  <script src="data/contenido.js?v=20261115b"></script>
-  <script src="assets/js/contenido.js?v=20261115b"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261229a">
+  <script src="assets/js/main.js?v=20261229a"></script>
+  <script src="data/contenido.js?v=20261229a"></script>
+  <script src="assets/js/contenido.js?v=20261229a"></script>
 </head>
 <body>
 
@@ -52,7 +52,7 @@
   <section class="page-hero">
     <div class="container">
       <div class="breadcrumb">
-        <a href="lineas.html"><span lang="es">← Líneas de investigación</span><span lang="en">← Research lines</span></a>
+        <a href="lineas.html" data-volver><span lang="es">← Líneas de investigación</span><span lang="en">← Research lines</span></a>
       </div>
       <div data-render="linea-hero"></div>
     </div>
@@ -62,20 +62,8 @@
     <div class="container" data-render="linea-cuerpo"></div>
   </section>
 
-  <section class="section alt">
-    <div class="container">
-      <div class="section-head">
-        <h2><span lang="es">Personas en este proyecto</span><span lang="en">People in this project</span></h2>
-      </div>
-      <p class="placeholder-note" data-aviso>
-        <span lang="es">Contenido de ejemplo: completar con las personas que participan en esta línea.</span>
-        <span lang="en">Sample content: fill in with the people working on this line.</span>
-      </p>
-      <div class="people" data-render="personas" data-linea="@url"></div>
-    </div>
-  </section>
-
-  <section class="section">
+  <!-- Las personas van como bloque dentro de la página; las publicaciones, solo si la línea lo tiene marcado -->
+  <section class="section alt" data-render="linea-publicaciones">
     <div class="container">
       <div class="section-head">
         <h2><span lang="es">Publicaciones</span><span lang="en">Publications</span></h2>

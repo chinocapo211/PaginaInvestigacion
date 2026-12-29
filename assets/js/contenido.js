@@ -93,6 +93,21 @@
       delete l.pagina; delete l.descripcion_es; delete l.descripcion_en;
       delete l.destacada; // en la portada van las primeras de la lista
     });
+    // Antes cada persona marcaba sus líneas y aparecía sola al final de la página de la línea;
+    // ahora cada línea elige sus personas con un bloque "Personas", que se puede ubicar donde se quiera
+    d.lineas.forEach(function (l) {
+      if (l.mostrarPublicaciones !== undefined) return;
+      l.mostrarPublicaciones = true;
+      var ids = d.personas.filter(function (p) { return (p.lineas || []).indexOf(l.id) !== -1; }).map(function (p) { return p.id; });
+      if (ids.length) l.contenido.push({ tipo: "personas", titulo_es: "Personas en este proyecto", titulo_en: "People in this project", personas: ids });
+    });
+    d.personas.forEach(function (p) { delete p.lineas; });
+    // Los autores de una publicación son personas cargadas (lista de ids); el texto libre de antes queda como referencia
+    d.publicaciones.forEach(function (p) {
+      if (Array.isArray(p.autores)) return;
+      if (p.autores) p.autoresTexto = String(p.autores);
+      p.autores = [];
+    });
     d.noticias.forEach(function (n, i) {
       delete n.destacada; // en la portada van las primeras de la lista
       if (n.imagen === undefined) n.imagen = "";
@@ -234,6 +249,18 @@
 
   function enLinea(item, linea) { return !linea || (item.lineas || []).indexOf(linea) !== -1; }
 
+  // Líneas en cuya página aparece una persona (por un bloque "Personas")
+  function lineasDePersona(d, id) {
+    return d.lineas.filter(function (l) {
+      return (l.contenido || []).some(function (b) { return b.tipo === "personas" && (b.personas || []).indexOf(id) !== -1; });
+    });
+  }
+
+  function nombresAutores(p, d) {
+    var nombres = (p.autores || []).map(function (id) { var x = porId(d.personas, id); return x ? x.nombre : ""; }).filter(Boolean);
+    return nombres.length ? nombres.join(", ") + "." : (p.autoresTexto || "");
+  }
+
   function idUrl() {
     var m = location.search.match(/[?&]id=([^&#]+)/);
     return m ? decodeURIComponent(m[1]) : "";
@@ -294,6 +321,14 @@
         parrafos(b.texto_es, b.texto_en) +
         (b.resaltado_es ? '<p class="question">' + bi(b.resaltado_es, b.resaltado_en) + "</p>" : "") +
         "</div></div>";
+    },
+    // Tarjetas de personas ya cargadas en la pestaña Personas
+    personas: function (b) {
+      var d = ctx.data;
+      var lista = (b.personas || []).map(function (id) { return porId(d.personas, id); }).filter(Boolean);
+      if (!lista.length) return "";
+      return '<div class="art-people">' + (b.titulo_es ? "<h2>" + bi(b.titulo_es, b.titulo_en) + "</h2>" : "") +
+        '<div class="people">' + lista.map(function (p) { return tarjetaPersona(p, d, false); }).join("") + "</div></div>";
     }
   };
 
@@ -332,6 +367,28 @@
       "<h3>" + bi(n.titulo_es, n.titulo_en) + "</h3>" +
       (n.texto_es ? "<p>" + bi(n.texto_es, n.texto_en) + "</p>" : "") +
       '<span class="more">' + bi("Leer más →", "Read more →") + "</span></div></a>";
+  }
+
+  // conLineas: en la portada cada persona muestra links a las líneas donde participa
+  function tarjetaPersona(p, d, conLineas) {
+    var foto = img(p.foto);
+    var avatar = foto
+      ? '<img src="' + esc(foto) + '" alt="' + esc(p.nombre) + '" loading="lazy">'
+      : esc(initials(p.nombre));
+    var links = [];
+    var li = safeUrl(p.linkedin);
+    if (li) links.push('<a href="' + esc(li) + '" target="_blank" rel="noopener">LinkedIn</a>');
+    if (conLineas) {
+      lineasDePersona(d, p.id).forEach(function (l) {
+        links.push('<a href="' + esc(lineaUrl(l)) + '">' + bi(l.corto_es || l.titulo_es, l.corto_en || l.titulo_en) + "</a>");
+      });
+    }
+    return '<article class="person" id="persona-' + esc(p.id) + '">' +
+      '<div class="avatar">' + avatar + "</div>" +
+      "<h3>" + esc(p.nombre) + "</h3>" +
+      '<div class="role">' + bi(p.rol_es, p.rol_en) + "</div>" +
+      (links.length ? '<div class="links">' + links.join("") + "</div>" : "") +
+      "</article>";
   }
 
   /* ---------- Bloques del HTML ---------- */
@@ -420,6 +477,12 @@
       if (!l) return '<p><a href="lineas.html">' + bi("Ver todas las líneas", "See all research lines") + "</a></p>";
       return articulo(l);
     },
+    // Publicaciones al final de la página: solo si la línea tiene marcado "Mostrar publicaciones…"
+    "linea-publicaciones": function (d, el) {
+      var l = porId(d.lineas, idUrl());
+      el.hidden = !l || l.mostrarPublicaciones === false;
+      return null;
+    },
 
     /* Noticias */
     "noticias-destacadas": function (d) {
@@ -444,35 +507,13 @@
     "noticia-cuerpo": function (d) {
       var n = porId(d.noticias, idUrl());
       if (!n) return '<p><a href="noticias.html">' + bi("Ver todas las noticias", "See all news") + "</a></p>";
-      return articulo(n) + '<p class="art-back"><a href="noticias.html">' + bi("← Todas las noticias", "← All news") + "</a></p>";
+      return articulo(n) + '<p class="art-back"><a href="noticias.html" data-volver>' + bi("← Todas las noticias", "← All news") + "</a></p>";
     },
 
     /* Personas */
-    personas: function (d, el) {
-      var linea = el.getAttribute("data-linea");
-      var lista = d.personas.filter(function (p) { return enLinea(p, linea); });
-      if (!lista.length) return vacio("Próximamente.", "Coming soon.");
-      return lista.map(function (p) {
-        var foto = img(p.foto);
-        var avatar = foto
-          ? '<img src="' + esc(foto) + '" alt="' + esc(p.nombre) + '" loading="lazy">'
-          : esc(initials(p.nombre));
-        var links = [];
-        var li = safeUrl(p.linkedin);
-        if (li) links.push('<a href="' + esc(li) + '" target="_blank" rel="noopener">LinkedIn</a>');
-        if (!linea) {
-          (p.lineas || []).forEach(function (id) {
-            var l = porId(d.lineas, id);
-            if (l) links.push('<a href="' + esc(lineaUrl(l)) + '">' + bi(l.corto_es || l.titulo_es, l.corto_en || l.titulo_en) + "</a>");
-          });
-        }
-        return '<article class="person" id="persona-' + esc(p.id) + '">' +
-          '<div class="avatar">' + avatar + "</div>" +
-          "<h3>" + esc(p.nombre) + "</h3>" +
-          '<div class="role">' + bi(p.rol_es, p.rol_en) + "</div>" +
-          (links.length ? '<div class="links">' + links.join("") + "</div>" : "") +
-          "</article>";
-      }).join("");
+    personas: function (d) {
+      if (!d.personas.length) return vacio("Próximamente.", "Coming soon.");
+      return d.personas.map(function (p) { return tarjetaPersona(p, d, true); }).join("");
     },
 
     /* Publicaciones */
@@ -487,7 +528,7 @@
         if (url) titulo = '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + titulo + "</a>";
         return '<li id="pub-' + esc(p.id) + '">' +
           '<span class="pub-year">' + esc(p.anio) + "</span> " +
-          '<span class="pub-authors">' + esc(p.autores) + "</span> " +
+          '<span class="pub-authors">' + esc(nombresAutores(p, d)) + "</span> " +
           '<span class="pub-title">' + titulo + "</span> " +
           '<span class="pub-journal">' + esc(p.revista) + "</span>" +
           "</li>";
@@ -591,6 +632,7 @@
       var html = fn(d, el);
       if (html !== null && html !== undefined) el.innerHTML = html;
     });
+    if (window.SITE_VOLVER) window.SITE_VOLVER(); // flechas "←" dibujadas recién
 
     // Recuadros amarillos de "contenido de ejemplo"
     var avisos = d.ajustes.mostrarAvisosEjemplo !== false;

@@ -50,7 +50,9 @@ y los recuadros amarillos de "Contenido de ejemplo" se editan desde el panel, si
 
 - Los datos viven en `data/contenido.js`. Las páginas los dibujan con `assets/js/contenido.js` en los
   bloques marcados con `data-render="..."` (el HTML que queda adentro solo se ve si los datos no cargan).
-- Las personas y publicaciones tienen marcadas sus líneas de investigación: así aparecen también en la página de cada línea.
+- Las personas se suman a la página de una línea con el bloque **Personas** (solo personas ya cargadas). Los autores de cada
+  publicación también se eligen entre las personas cargadas. Las publicaciones marcan sus líneas y aparecen al final de la
+  página de la línea si esta tiene marcado "Mostrar publicaciones relacionadas a la línea de investigación".
 - Los cambios se guardan como borrador en el navegador. **Vista previa** muestra el sitio con el borrador.
 - **Publicar** hace un commit en GitHub (con las fotos nuevas, achicadas automáticamente, en `assets/img/personas/`
   y `assets/img/vida-del-lab/`). Necesita un token de GitHub *fine-grained* con permiso **Contents: Read and write**
@@ -68,6 +70,6 @@ y los títulos de cada sección. Todo lo demás se edita desde el panel.
 
 ## Al subir cambios de código (caché)
 
-Los CSS y JS se cargan con `?v=20261115b` al final. Si cambiás algún archivo de `assets/` o `data/`,
+Los CSS y JS se cargan con `?v=20261229a` al final. Si cambiás algún archivo de `assets/` o `data/`,
 cambiá ese número en todos los `.html` (por ejemplo, por la fecha del día) para que los navegadores
 no sigan usando la versión vieja guardada.
